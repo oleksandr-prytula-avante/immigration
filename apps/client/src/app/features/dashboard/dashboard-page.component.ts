@@ -12,6 +12,7 @@ import {
 import { ActivatedRoute, Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { CountriesApiService } from '../../core/countries-api.service';
+import { LanguageService } from '../../core/i18n/language.service';
 import {
   filterDashboardRows,
   languageKey,
@@ -37,7 +38,7 @@ import { CountryDetailsComponent } from '../country-details/country-details.comp
 import { CountryTableComponent } from '../country-table/country-table.component';
 import { FilterPanelComponent } from '../filter-panel/filter-panel.component';
 
-const FILTER_HELP = 'Доступность визы номада не связана с оседанием: «да» означает действующую программу; неопределённая доступность означает, что факт работы программы не установлен. ПМЖ и гражданство: «да» требует полного документированного пути с сохранением удалённой работы на иностранного работодателя — без локального работодателя, брака или крупных инвестиций. Отдельная подача, смена статуса и выезд допустимы; время пребывания по визе номада может не засчитываться. «Да» = подтверждено; «усл.» = требуются дополнительные условия, возможно вне вашего профиля; «неподтв.» = доказательств недостаточно; «нет» = поддерживаемого пути нет. ПМЖ само по себе не означает гражданства. Язык — официальные языки страны, а не уровень практического владения. «Срок» показывает записанный срок до гражданства независимо от оценки гражданства; если число не записано, отображается исходное пояснение. Макс.-фильтры учитывают только известные значения. «Налог» — верхняя ориентировочная ставка по стране, а не ваша эффективная ставка и не ставка именно для номадов. Jus soli — безусловное гражданство по рождению. Карточки выше описывают весь загруженный датасет.';
+
 
 /**
  * Dashboard page: owns dataset state (signals), filter/sort/selection,
@@ -53,32 +54,46 @@ const FILTER_HELP = 'Доступность визы номада не связ�
     <main class="shell">
       <section class="topbar">
         <div>
-          <p class="eyebrow">Исследование иммиграции</p>
-          <h1>Панель стран</h1>
+          <p class="eyebrow">{{ i18n.t('app.eyebrow') }}</p>
+          <h1>{{ i18n.t('app.heading') }}</h1>
         </div>
-        <label class="file-button">
-          <input
-            id="jsonFile"
-            type="file"
-            accept="application/json,.json"
-            (change)="onFileSelected($event)"
-          />
-          Загрузить JSON
-        </label>
+        <div class="topbar-actions">
+          <div class="lang-switch" role="group" [attr.aria-label]="i18n.t('lang.label')">
+            <button
+              type="button"
+              (click)="i18n.set('ru')"
+              [attr.aria-pressed]="i18n.current() === 'ru'"
+            >RU</button>
+            <button
+              type="button"
+              (click)="i18n.set('en')"
+              [attr.aria-pressed]="i18n.current() === 'en'"
+            >EN</button>
+          </div>
+          <label class="file-button">
+            <input
+              id="jsonFile"
+              type="file"
+              accept="application/json,.json"
+              (change)="onFileSelected($event)"
+            />
+            {{ i18n.t('actions.upload') }}
+          </label>
+        </div>
       </section>
 
       <section class="metrics" aria-label="Whole dataset summary">
         <article>
           <span>{{ metrics().total }}</span>
-          <p>Стран в датасете</p>
+          <p>{{ i18n.t('metrics.total') }}</p>
         </article>
         <article>
           <span>{{ metrics().validCount }}</span>
-          <p>Маршрутов номада / удалённой работы</p>
+          <p>{{ i18n.t('metrics.valid') }}</p>
         </article>
         <article>
           <span>{{ metrics().avgIncomeText }}</span>
-          <p>Средний известный порог, USD/мес.</p>
+          <p>{{ i18n.t('metrics.avgIncome') }}</p>
         </article>
       </section>
 
@@ -89,11 +104,11 @@ const FILTER_HELP = 'Доступность визы номада не связ�
         (filtersChange)="onFiltersChange($event)"
       />
 
-      <p class="filter-help">{{ filterHelp }}</p>
+      <p class="filter-help">{{ i18n.t('table.filterHelp') }}</p>
 
       <section class="status-row">
         <p role="status">{{ statusText() }}</p>
-        <p aria-live="polite">Показано стран: <span>{{ visibleRows().length }}</span></p>
+        <p aria-live="polite">{{ i18n.t('table.shown') }} <span>{{ visibleRows().length }}</span></p>
       </section>
 
       <section class="content-grid">
@@ -113,14 +128,13 @@ export class DashboardPageComponent {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly api = inject(CountriesApiService);
-
-  protected readonly filterHelp = FILTER_HELP;
+  protected readonly i18n = inject(LanguageService);
 
   protected readonly rows = signal<CountryListRow[]>([]);
   protected readonly filters = signal<DashboardFilters>({ ...DEFAULT_FILTERS });
   protected readonly sort = signal<SortState>({ ...DEFAULT_SORT });
   protected readonly selectedCountry = signal<string | null>(null);
-  protected readonly statusText = signal('Загрузка данных исследования…');
+  protected readonly statusText = signal(this.i18n.t('status.loading'));
   protected readonly detail = signal<CountryDetail | null>(null);
   private readonly urlSyncEnabled = signal(false);
 
@@ -164,7 +178,7 @@ export class DashboardPageComponent {
     return {
       total: this.rows().length,
       validCount: validRows.length,
-      avgIncomeText: avgIncome === null ? 'НЕ НАЙДЕНО' : money(avgIncome),
+      avgIncomeText: avgIncome === null ? this.i18n.t('common.notFoundCaps') : money(avgIncome, this.i18n.current()),
     };
   });
 
@@ -226,7 +240,7 @@ export class DashboardPageComponent {
           error: (error: Error) => {
             if (version === this.detailVersion && this.selectedCountry() === selected) {
               this.detail.set(null);
-              this.statusText.set(`Не удалось загрузить данные страны: ${error.message}`);
+              this.statusText.set(this.i18n.t('status.loadFailedCountry', { message: error.message }));
             }
           },
         });
@@ -295,14 +309,14 @@ export class DashboardPageComponent {
       this.hasUploadedDataset = true;
       this.uploadedRawData = buildRawDataMap(parsed);
       this.rows.set(preview.results);
-      this.statusText.set(`Загружен файл: ${file.name}`);
+      this.statusText.set(this.i18n.t('status.loadedFile', { name: file.name }));
       this.selectedCountry.set(null);
       this.syncLanguageFilter();
       this.urlSyncEnabled.set(true);
     } catch (error) {
       if (version === this.loadVersion) {
         this.statusText.set(
-          `Не удалось прочитать JSON: ${error instanceof Error ? error.message : String(error)}`,
+          this.i18n.t('status.readFailed', { message: error instanceof Error ? error.message : String(error) }),
         );
       }
     } finally {
@@ -316,13 +330,13 @@ export class DashboardPageComponent {
       next: (response) => {
         if (version !== this.loadVersion || this.hasUploadedDataset) return;
         this.rows.set(response.results);
-        this.statusText.set(loadedStatusText(response.meta));
+        this.statusText.set(this.loadedStatusText(response.meta));
         this.applyUrlStateAfterData();
       },
       error: (error: Error) => {
         if (version !== this.loadVersion || this.hasUploadedDataset) return;
         this.statusText.set(
-          `Не удалось загрузить данные по умолчанию: ${error.message}. Загрузите файл с результатами в формате JSON.`,
+          this.i18n.t('status.loadFailed', { message: error.message }),
         );
         this.rows.set([]);
         this.applyUrlStateAfterData();
@@ -358,14 +372,17 @@ export class DashboardPageComponent {
     if (language === 'missing') return this.hasMissingLanguage();
     return this.languages().includes(language);
   }
-}
 
-function loadedStatusText(meta: Record<string, any>): string {
-  const prReviewDate = meta?.digital_nomad_pr_review?.reviewed_at;
-  const citReviewDate = meta?.digital_nomad_citizenship_review?.reviewed_at;
-  return `Данные загружены · полное исследование от ${meta?.last_full_research_date ?? 'дата не записана'}${
-    prReviewDate ? ` · проверка «номад → ПМЖ» от ${prReviewDate}` : ''
-  }${citReviewDate ? ` · проверка цепочки гражданства от ${citReviewDate}` : ''}`;
+  private loadedStatusText(meta: Record<string, any>): string {
+    const prReviewDate = meta?.digital_nomad_pr_review?.reviewed_at;
+    const citReviewDate = meta?.digital_nomad_citizenship_review?.reviewed_at;
+    const date = meta?.last_full_research_date ?? this.i18n.t('status.dateNotRecorded');
+    return (
+      this.i18n.t('status.loaded', { date }) +
+      (prReviewDate ? this.i18n.t('status.loadedPr', { date: prReviewDate }) : '') +
+      (citReviewDate ? this.i18n.t('status.loadedCit', { date: citReviewDate }) : '')
+    );
+  }
 }
 
 function buildRawDataMap(document: unknown): Map<string, CountryData> {

@@ -156,7 +156,7 @@ async function researchAndMergeCountry(country, position, total, workerNumber) {
 async function runCodex(country, resultPath, logPath, unresolvedPaths, previousUrls) {
   const prompt = [
     `Research ${country} now.`,
-    `Read research_prompt.md in full and follow it exactly, replacing {{COUNTRY}} with ${country} and {{TODAY}} with ${today}.`,
+    `Read research/research_prompt.md in full and follow it exactly, replacing {{COUNTRY}} with ${country} and {{TODAY}} with ${today}.`,
     `Read the existing ${country} record from ${datasetPath} under .results[] and audit/improve it as PREVIOUS COUNTRY RESULT.`,
     `Use current web research and inspect at least ${minimumSources} distinct, directly relevant URLs in total.`,
     "Resolve every gap you can through focused searches, prefer official primary sources, and keep cautious explained nulls when a fact genuinely cannot be established.",

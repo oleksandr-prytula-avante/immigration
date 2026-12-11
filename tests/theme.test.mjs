@@ -41,12 +41,33 @@ test('robotics-ai surface treatments are preserved in layout CSS', () => {
   assert.match(styles, /radial-gradient\(ellipse at 72% 0, #302a26 0, transparent 34rem\)/);
   assert.match(styles, /font-family:\s*Inter,/);
   assert.match(styles, /outline:\s*3px solid var\(--accent\)/);
-  assert.match(styles, /tbody tr:hover\s*\{[^}]*background:\s*var\(--surface-hover\)/);
-  assert.match(styles, /tbody tr\.active\s*\{[^}]*background:\s*var\(--surface-active\)/);
+  assert.match(styles, /tbody tr:hover\s*\{[^}]*background:\s*rgba\(58, 52, 48, 0\.72\)/);
+  assert.match(styles, /tbody tr\.active\s*\{[^}]*background:\s*rgba\(68, 50, 41, 0\.85\)/);
   assert.match(styles, /scrollbar-color:\s*var\(--accent-soft\)\s+var\(--panel-soft\)/);
-  assert.match(styles, /\.pill\.good\s*\{[^}]*rgba\(255, 152, 92, 0\.16\)/);
-  assert.match(styles, /\.pill\.warn\s*\{[^}]*rgba\(223, 193, 139, 0\.16\)/);
-  assert.match(styles, /\.pill\.info\s*\{[^}]*rgba\(174, 191, 216, 0\.18\)/);
+  assert.match(styles, /\.pill\.good\s*\{[^}]*linear-gradient\(135deg, rgba\(255, 152, 92, 0\.24\)/);
+  assert.match(styles, /\.pill\.warn\s*\{[^}]*linear-gradient\(135deg, rgba\(223, 193, 139, 0\.24\)/);
+  assert.match(styles, /\.pill\.info\s*\{[^}]*linear-gradient\(135deg, rgba\(174, 191, 216, 0\.26\)/);
+});
+
+test('robotics-ai gradient treatments soften the panels', () => {
+  // Project-card diagonal used for the main panels.
+  assert.match(styles, /background:\s*linear-gradient\(155deg, var\(--panel-soft\), var\(--panel\) 48%\)/);
+  // Hero radial glow on the metric cards.
+  assert.match(styles, /radial-gradient\(ellipse at 100% 0, var\(--surface-active\), transparent 70%\)/);
+  assert.match(styles, /\.metrics span\s*\{[^}]*color:\s*var\(--accent-soft\)/);
+  // Timeline gradient on filters and the table wrap.
+  assert.match(styles, /background:\s*linear-gradient\(160deg, var\(--panel-soft\), var\(--panel\) 34%\)/);
+  // Sticky header: translucent gradient + blur, like the site topbar.
+  assert.match(styles, /backdrop-filter:\s*blur\(12px\)/);
+  assert.match(styles, /linear-gradient\(180deg, rgba\(51, 51, 51, 0\.94\), rgba\(41, 41, 41, 0\.88\)\)/);
+  // Even-row striping lets the panel gradient show through.
+  assert.match(styles, /tbody tr:nth-child\(even\)\s*\{[^}]*background:\s*rgba\(36, 36, 36, 0\.55\)/);
+  // Accent gradients on the primary button, language switch and explain callout.
+  assert.match(styles, /\.file-button\s*\{[^}]*linear-gradient\(135deg, var\(--accent\), var\(--accent-soft\)\)/);
+  assert.match(styles, /\.lang-switch button\[aria-pressed="true"\]\s*\{[^}]*linear-gradient\(135deg, var\(--accent\), var\(--accent-soft\)\)/);
+  assert.match(styles, /linear-gradient\(90deg, rgba\(var\(--color-accent-rgb\) \/ 0\.16\), rgba\(var\(--color-accent-rgb\) \/ 0\.04\)\)/);
+  // Tax brackets reuse the project-card gradient.
+  assert.match(styles, /\.tax-bracket\s*\{[^}]*linear-gradient\(155deg, var\(--panel-soft\), var\(--panel\) 55%\)/);
 });
 
 test('index.html is Russian with the robotics theme colour and Inter font', () => {

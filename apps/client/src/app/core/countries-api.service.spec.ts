@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { CountriesApiService } from './countries-api.service';
+import { LanguageService } from './i18n/language.service';
 import type { CountryDetail, CountryListRow } from './models/country.model';
 
 const alphaRow = {
@@ -68,6 +69,7 @@ describe('CountriesApiService', () => {
   });
 
   it('surfaces a Russian message when neither API nor static data responds', () => {
+    TestBed.inject(LanguageService).set('ru');
     let failure: Error | undefined;
     service.getCountries().subscribe({
       error: (error: Error) => (failure = error),

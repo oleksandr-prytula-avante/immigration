@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { validateResearchResult } from "../immigration_research.mjs";
+import { validateResearchResult } from "../research/immigration_research.mjs";
 import { readValidCheckpoint, validateCountryResult } from "../scripts/research-with-codex.mjs";
 import { assertResearchState, refreshResearchMetadata, saveResearchState } from "../scripts/research-state.mjs";
 

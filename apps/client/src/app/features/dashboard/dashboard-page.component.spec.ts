@@ -77,6 +77,7 @@ const alphaDetail: CountryDetail = {
 
 describe('DashboardPageComponent', () => {
   it('renders API rows, applies the default visa filter and shows details on selection', async () => {
+    localStorage.setItem('immigration-dashboard-lang', 'ru');
     const api = {
       getCountries: vi.fn(() =>
         of({ meta: { last_full_research_date: '2026-08-15' }, source: 'file', results: [alpha, beta, failed] }),
@@ -189,5 +190,32 @@ describe('DashboardPageComponent', () => {
     expect(detailsText).toContain('Срок до гражданства:');
     expect(detailsText).toContain('Источники');
     expect(detailsText).toContain('Полные данные');
+
+    // Language switcher toggles the whole interface RU <-> EN.
+    const langButton = (code: string): HTMLButtonElement =>
+      Array.from(element.querySelectorAll<HTMLButtonElement>('.lang-switch button')).find(
+        (button) => button.textContent?.trim() === code,
+      )!;
+    expect(langButton('RU')).toBeTruthy();
+    expect(langButton('EN')).toBeTruthy();
+    expect(langButton('RU').getAttribute('aria-pressed')).toBe('true');
+
+    langButton('EN').click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(element.querySelector('h1')?.textContent).toContain('Country Dashboard');
+    expect(element.querySelector('.file-button')?.textContent).toContain('Upload JSON');
+    expect(element.textContent).toContain('Countries in dataset');
+    expect(element.querySelector('#detailsPanel')?.textContent).toContain('Country overview');
+    expect(langButton('EN').getAttribute('aria-pressed')).toBe('true');
+    expect(document.title).toBe('Immigration Research Dashboard');
+
+    langButton('RU').click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(element.querySelector('h1')?.textContent).toContain('Панель стран');
   });
 });

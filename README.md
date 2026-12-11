@@ -149,9 +149,9 @@ invent a number from the explanation.
 export OPENAI_API_KEY="your_api_key"
 npm run research                    # all 193 countries (resumable)
 npm run research:test-one           # single-country smoke run (Estonia)
-node immigration_research.mjs --country Portugal
-node immigration_research.mjs --limit 10
-node immigration_research.mjs --force        # full 193-country refresh
+node research/immigration_research.mjs --country Portugal
+node research/immigration_research.mjs --limit 10
+node research/immigration_research.mjs --force        # full 193-country refresh
 ```
 
 The script saves results after each country, so it is safe to stop and

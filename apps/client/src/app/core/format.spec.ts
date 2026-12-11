@@ -201,6 +201,34 @@ describe('format helpers', () => {
     expect(formatApplicationUrlType(undefined)).toBe('НЕ НАЙДЕНО');
   });
 
+  it('English variants render English units and labels', () => {
+    expect(money(3500, 'en')).toBe('$3,500');
+    expect(formatBooleanish(true, 'en')).toBe('YES');
+    expect(formatBooleanish(undefined, 'en')).toBe('NOT FOUND');
+    expect(formatYears(1, 'en')).toBe('1 year');
+    expect(formatYears(2, 'en')).toBe('2 years');
+    expect(periodParts({ value: 3 }, 'MO', 'en').display).toBe('3 mo.');
+    expect(periodParts({ value: 2 }, 'DESTINATIONS', 'en').display).toBe('2 destinations');
+    expect(jusSoliLabel(true, 'en')).toBe('YES');
+    expect(jusSoliLabel(null, 'en')).toBe('UNCERTAIN');
+    expect(transitionLabel('confirmed', 'en')).toBe('YES');
+    expect(transitionLabel('conditional', 'en')).toBe('CND');
+    expect(transitionLabel('not_applicable', 'en')).toBe('N/A');
+    expect(citizenshipTransitionTitle('confirmed', 'en')).toBe('Confirmed citizenship path');
+    expect(prTransitionTitle('not_available', 'en')).toBe('PR path not available');
+    expect(citizenshipTrackLabel('strong_citizenship_track', 'en')).toBe('STRONG');
+    expect(citizenshipCategoryLabel('no_visa', 'en')).toBe('No nomad visa');
+    expect(formatIncome(row({ income: 3500 }), 'en')).toBe('$3,500 / mo.');
+    expect(formatTax(row({}), 'en')).toBe('NOT FOUND');
+    expect(formatResearchQuality(row({ confidence: 'high', sourceCount: 1 }), 'en')).toBe(
+      'Research quality: HIGH · 1 source',
+    );
+    expect(formatResearchQuality(row({ confidence: 'high', sourceCount: 5 }), 'en')).toBe(
+      'Research quality: HIGH · 5 sources',
+    );
+    expect(formatStatusMeaning(row({ valid: true }), 'en')).toMatch(/^YES means/);
+  });
+
   it('income and tax fall back to recorded text or Russian NOT FOUND', () => {
     expect(formatIncome(row({ income: 3500 }))).toBe('3 500 $ / мес.');
     expect(formatIncome(row({ incomeText: 'порог отдельно' }))).toBe('порог отдельно');

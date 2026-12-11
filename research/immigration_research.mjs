@@ -3,11 +3,11 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
 import { pathToFileURL } from "node:url";
-import { prTransitionSchema } from "./scripts/pr-transition-schema.mjs";
-import { routeAvailabilitySchema } from "./scripts/route-availability-schema.mjs";
-import { citizenshipReviewSchema } from "./scripts/citizenship-review-schema.mjs";
-import { normalizeUrl, validateDatasetDocument } from "./scripts/validate-dataset.mjs";
-import { assertResearchState, refreshResearchMetadata, saveResearchState } from "./scripts/research-state.mjs";
+import { prTransitionSchema } from "../scripts/pr-transition-schema.mjs";
+import { routeAvailabilitySchema } from "../scripts/route-availability-schema.mjs";
+import { citizenshipReviewSchema } from "../scripts/citizenship-review-schema.mjs";
+import { normalizeUrl, validateDatasetDocument } from "../scripts/validate-dataset.mjs";
+import { assertResearchState, refreshResearchMetadata, saveResearchState } from "../scripts/research-state.mjs";
 
 await loadDotEnv();
 
@@ -19,9 +19,10 @@ const model = args.model || DEFAULT_MODEL;
 const outFile = args.out || DEFAULT_OUT;
 const today = new Date().toISOString().slice(0, 10);
 
-const root = path.dirname(new URL(import.meta.url).pathname);
+const scriptDir = path.dirname(new URL(import.meta.url).pathname);
+const root = path.resolve(scriptDir, "..");
 const countriesPath = path.join(root, "countries.un-members-193.json");
-const promptPath = path.join(root, "research_prompt.md");
+const promptPath = path.join(scriptDir, "research_prompt.md");
 const outputPath = path.resolve(root, outFile);
 
 let client;
@@ -412,7 +413,7 @@ function isQuotaError(error) {
 }
 
 async function loadDotEnv() {
-  const envPath = path.join(path.dirname(new URL(import.meta.url).pathname), ".env");
+  const envPath = path.join(path.resolve(path.dirname(new URL(import.meta.url).pathname), ".."), ".env");
 
   try {
     const contents = await fs.readFile(envPath, "utf8");

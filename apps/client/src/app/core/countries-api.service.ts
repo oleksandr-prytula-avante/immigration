@@ -2,6 +2,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable, of, switchMap, throwError } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
+import { LanguageService } from './i18n/language.service';
 import type {
   CountryDetail,
   CountriesResponse,
@@ -21,6 +22,7 @@ import type {
 @Injectable({ providedIn: 'root' })
 export class CountriesApiService {
   private readonly http = inject(HttpClient);
+  private readonly i18n = inject(LanguageService);
   private staticList: CountriesResponse | null = null;
 
   getCountries(): Observable<CountriesResponse> {
@@ -68,7 +70,7 @@ export class CountriesApiService {
             (entry) => entry.country.toLocaleLowerCase() === country.toLocaleLowerCase(),
           );
         if (!row?.detailFile) {
-          return throwError(() => new Error('Статический датасет недоступен.'));
+          return throwError(() => new Error(this.i18n.t('errors.staticUnavailable')));
         }
         return this.http.get<CountryDetail>(
           `assets/static-data/details/${row.detailFile}`,
@@ -80,7 +82,7 @@ export class CountriesApiService {
   private toError(error: HttpErrorResponse): Error {
     const bodyMessage = (error.error as { message?: unknown } | null)?.message;
     if (typeof bodyMessage === 'string' && bodyMessage) return new Error(bodyMessage);
-    if (error.status === 0) return new Error('Не удалось связаться с сервером.');
+    if (error.status === 0) return new Error(this.i18n.t('errors.network'));
     return new Error(`HTTP ${error.status}${error.statusText ? ` ${error.statusText}` : ''}`);
   }
 }
