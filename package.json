@@ -24,10 +24,14 @@
     "db:setup": "npm run db:migrate && npm run db:import",
     "research": "node research/immigration_research.mjs",
     "research:test-one": "node research/immigration_research.mjs --country Estonia --out data/test-estonia.json",
-    "check": "npm run build:static-data && npm run build && npm test && npm run test:client && npm run data:validate && node scripts/import-to-supabase.mjs --validate-only"
+    "check": "npm run build:static-data && npm run build && npm test && npm run test:client && npm run data:validate && node scripts/import-to-supabase.mjs --validate-only",
+    "prepare": "husky"
   },
   "dependencies": {
     "openai": "^6.0.0",
     "pg": "^8.22.0"
+  },
+  "devDependencies": {
+    "husky": "^9.1.7"
   }
 }

@@ -51,11 +51,11 @@ import { FilterPanelComponent } from '../filter-panel/filter-panel.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FilterPanelComponent, CountryTableComponent, CountryDetailsComponent],
   template: `
-    <main class="shell">
-      <section class="topbar">
-        <div>
-          <p class="eyebrow">{{ i18n.t('app.eyebrow') }}</p>
-          <h1>{{ i18n.t('app.heading') }}</h1>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">IR</span>
+          <span>{{ i18n.t('app.eyebrow') }}</span>
         </div>
         <div class="topbar-actions">
           <div class="lang-switch" role="group" [attr.aria-label]="i18n.t('lang.label')">
@@ -80,8 +80,10 @@ import { FilterPanelComponent } from '../filter-panel/filter-panel.component';
             {{ i18n.t('actions.upload') }}
           </label>
         </div>
-      </section>
+      </div>
+    </header>
 
+    <main class="shell">
       <section class="metrics" aria-label="Whole dataset summary">
         <article>
           <span>{{ metrics().total }}</span>

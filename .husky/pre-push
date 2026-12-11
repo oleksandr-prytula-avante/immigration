@@ -1,0 +1,4 @@
+#!/bin/sh
+# Full gate before push: identical to CI (build both apps, all tests,
+# dataset validation, importer dry run).
+npm run check

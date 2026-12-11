@@ -70,6 +70,25 @@ test('robotics-ai gradient treatments soften the panels', () => {
   assert.match(styles, /\.tax-bracket\s*\{[^}]*linear-gradient\(155deg, var\(--panel-soft\), var\(--panel\) 55%\)/);
 });
 
+test('fixed blurred header, borderless elements and site typography', () => {
+  // Fixed header like the robotics-ai topbar (74px, sticky, blurred).
+  assert.match(styles, /\.topbar\s*\{[^}]*position:\s*sticky[^}]*top:\s*0[^}]*height:\s*74px/);
+  assert.match(styles, /\.topbar\s*\{[^}]*backdrop-filter:\s*blur\(16px\)/);
+  assert.match(styles, /\.brand-mark\s*\{[^}]*background:\s*var\(--surface-active\)/);
+  // Borderless panels and fields (site screen revision), row separators stay.
+  assert.match(styles, /\.metrics article,\s*\.filters,\s*\.table-wrap,\s*\.details\s*\{[^}]*border:\s*0;/);
+  assert.match(styles, /\.filters label\s*\{[^}]*border:\s*0;/);
+  assert.match(styles, /input,\s*select\s*\{[^}]*border:\s*0;/);
+  assert.match(styles, /\.lang-switch\s*\{[^}]*border:\s*0;/);
+  // Filter focus highlight and active-state highlighting.
+  assert.match(styles, /\.filters label:focus-within\s*\{[^}]*background:\s*var\(--surface-hover\)/);
+  assert.match(styles, /tbody tr\.active \.country-name\s*\{[^}]*color:\s*var\(--accent-soft\)/);
+  assert.match(styles, /th\[aria-sort="ascending"\] button,\s*th\[aria-sort="descending"\] button\s*\{[^}]*color:\s*var\(--accent-soft\)/);
+  // Typography and button sizes from the site.
+  assert.match(styles, /font-size:\s*16px;\s*line-height:\s*1\.6;/);
+  assert.match(styles, /\.file-button\s*\{[^}]*padding:\s*10px 16px[^}]*font-size:\s*13px/);
+});
+
 test('index.html is Russian with the robotics theme colour and Inter font', () => {
   assert.match(indexHtml, /<html lang="ru">/);
   assert.match(indexHtml, /<title>Панель исследования иммиграции<\/title>/);

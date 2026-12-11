@@ -1,0 +1,5 @@
+#!/bin/sh
+# Fast gate before commit: build the server (API integration tests need
+# dist/), run node tests, Angular unit tests and dataset validation.
+# The full build + check runs on pre-push and in CI (.github/workflows/ci.yml).
+npm run build:server && npm test && npm run test:client && npm run data:validate

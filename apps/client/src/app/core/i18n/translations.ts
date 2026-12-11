@@ -2,7 +2,6 @@ export type Lang = 'ru' | 'en';
 
 const ru = {
   'app.title': 'Панель исследования иммиграции',
-  'app.heading': 'Панель стран',
   'app.eyebrow': 'Исследование иммиграции',
   'lang.label': 'Язык интерфейса',
   'actions.upload': 'Загрузить JSON',
@@ -217,7 +216,6 @@ export type TranslationKey = keyof typeof ru;
 
 const en: Record<TranslationKey, string> = {
   'app.title': 'Immigration Research Dashboard',
-  'app.heading': 'Country Dashboard',
   'app.eyebrow': 'Immigration Research',
   'lang.label': 'Interface language',
   'actions.upload': 'Upload JSON',

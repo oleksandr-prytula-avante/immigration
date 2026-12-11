@@ -1,0 +1,5 @@
+interface:
+  display_name: "Deploy Pages"
+  short_description: "Run locally in production and deploy the static GitHub Pages build"
+  brand_color: "#FF812F"
+  default_prompt: "Use the deploy-pages skill to build, run and verify this app, including the static GitHub Pages deployment."

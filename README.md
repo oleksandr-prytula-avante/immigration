@@ -14,7 +14,7 @@ domain package used by the API, the research scripts and the tests.
 apps/
   client/        Angular 21 app (standalone components, signals, zoneless)
     src/app/
-      core/      API service, models, filtering/sorting, formatting, URL state
+      core/      API service, models, filtering/sorting, formatting, URL state, i18n
       features/  dashboard page, filter panel, country table, country details
       shared/    status pill, sourced-value rendering
   server/        NestJS 12 API (CommonJS/TypeScript)
@@ -27,7 +27,10 @@ packages/
                  PR & citizenship reviews, filtering and sorting (plain ESM)
 data/
   all-countries.json   canonical 193-country research dataset
+research/        research_prompt.md + immigration_research.mjs entry script
 scripts/         research, validation and Supabase import tooling (unchanged workflow)
+.agents/skills/  agent skills for OpenCode and Codex (.opencode/skills symlinks here)
+.husky/          git hooks (pre-commit fast gate, pre-push full check)
 supabase/        ordered SQL migrations
 tests/           node:test suites for the domain package and scripts
 ```
@@ -109,6 +112,13 @@ assessment: current, pending, not_available or unconfirmed. The
 uncertain-availability filter keeps recorded programmes with unresolved
 operation separate from unavailable routes and research errors.
 Availability is independent of PR and CIT.
+
+The interface is bilingual (Russian/English) with a switcher in the fixed,
+blurred header; the choice persists in `localStorage` and defaults to the
+browser language. Dataset content itself (summaries, notes, source titles)
+stays in the original language. The visual design follows the robotics-ai
+page of opryavante.dev: borderless gradient panels, Inter at 16px, and
+borderless fields with focus highlighting.
 
 It supports country/text search, official-language filtering, citizenship
 categories, unconditional jus soli, maximum income/tax/citizenship-year
@@ -197,7 +207,22 @@ npm run check
 
 Builds both apps, runs the domain/script tests (`node --test`), the
 Angular unit tests (Vitest), dataset schema/consistency validation, and
-a database import dry run. CI runs the same command.
+a database import dry run. CI runs the same command. Husky mirrors these
+gates locally after `npm install`: `pre-commit` runs the server build,
+node + Angular tests and dataset validation; `pre-push` runs the full check.
+
+## Agent instructions and skills
+
+`AGENTS.md` at the root (plus nested files in `apps/client`, `apps/server`
+and `packages/domain`) describes the architecture, commands and conventions
+for coding agents; `CLAUDE.md` imports it for Claude Code and
+`.github/muse-instructions.md` points Copilot at the same files.
+Reusable workflows live as skills in `.agents/skills/` (the open
+agent-skills format, read by both OpenCode and Codex; `.opencode/skills`
+is a symlink to the same directory): `research-country` (run the research
+pipeline for a country and validate), `angular-nest-feature` (end-to-end
+feature work incl. RU/EN translations) and `deploy-pages` (local runs and
+the static GitHub Pages deployment).
 
 ## Notes on the migration
 

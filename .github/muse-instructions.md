@@ -10,5 +10,7 @@ the nested files scoped to the area you are editing:
 In short: npm-workspaces monorepo (Angular 21 + NestJS 12, Node ≥ 22). Run
 `npm run check` from the repository root after changes; it must pass. The
 canonical dataset is `data/all-countries.json`. Domain normalization lives only
-in `packages/domain` — do not duplicate it in the client or server. UI strings
-are in Russian; see the nested client instructions.
+in `packages/domain` — do not duplicate it in the client or server. The UI is
+bilingual RU/EN via `core/i18n/translations.ts` (add keys in both languages);
+see the nested client instructions. Reusable agent skills live in
+`.agents/skills/` (research-country, angular-nest-feature, deploy-pages).

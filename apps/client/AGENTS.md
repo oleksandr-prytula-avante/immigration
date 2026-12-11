@@ -9,7 +9,7 @@ zoneless (`provideZonelessChangeDetection`), `provideHttpClient(withFetch())`.
 
 ```text
 src/app/
-  core/       countries-api.service, models, filtering, format, url-state
+  core/       countries-api.service, models, filtering, format, url-state, i18n
   features/   dashboard (страница), filter-panel, country-table, country-details
   shared/     status-pill, sourced-value
 src/styles.css  глобальные стили и палитра
@@ -17,12 +17,14 @@ src/styles.css  глобальные стили и палитра
 
 ## Правила
 
-- **Весь пользовательский интерфейс — на русском.** Подписи, опции фильтров,
-  заголовки секций в деталях, статусные сообщения, aria-labels, `<title>`.
-  Денежный формат — `ru-RU` (NBSP-разделители!), периоды — с русской
-  плюрализацией (`formatYears`, `pluralRu` в `core/format.ts`).
-  Содержимое датасета (summary, notes, названия источников) — данные,
-  остаются как есть на английском.
+- **Интерфейс двуязычный RU/EN.** Все пользовательские строки — ключи в
+  `core/i18n/translations.ts` (RU и EN, паритет наборов ключей проверяет
+  тест); в шаблонах `i18n.t('ключ')`, в форматтеры пробрасывай
+  `i18n.current()`. Переключатель — в фиксированной шапке, выбор хранится
+  в localStorage, по умолчанию язык браузера (`LanguageService`).
+  Денежный формат локализован (`ru-RU` с NBSP / `en-US`), периоды — с
+  плюрализацией (`formatYears`, `pluralRu`). Содержимое датасета
+  (summary, notes, названия источников) — данные, остаются как есть.
 - **Пилюли PR/CIT** отображаются через `transitionLabel(status)` и
   `transitionTitle`-хелперы по статусу, а не через английские `label` из API.
 - **Фильтрация/сортировка** — `core/filtering.ts`, порт доменного
@@ -40,8 +42,11 @@ src/styles.css  глобальные стили и палитра
   `POST /api/countries/preview`, ничего не сохраняется. Гонка «поздний
   ответ начальной загрузки vs upload» решается счётчиком версий в
   `DashboardPageComponent` — не удаляй эту защиту.
-- **Палитра** — robotics-ai гамма opryavante.dev (токены `--color-*` в
-  `styles.css`, шрифт Inter). Не возвращай старую гамму главной страницы
+- **Палитра и каркас** — robotics-ai гамма opryavante.dev (токены `--color-*`
+  и `--paper/--panel` в `styles.css`): фиксированная шапка с blur и брендом
+  (без крупного заголовка страницы), панели и поля без бордеров,
+  градиентные поверхности, Inter 16px, подсветка фокуса фильтров и
+  активной строки. Не возвращай старую гамму главной страницы
   (`#272727/#ff652e`) и Ubuntu: `tests/theme.test.mjs` это проверяет.
 - Детали страны грузятся с `GET /api/countries/:country` только для
   канонического датасета; для загруженного файла собираются локально из

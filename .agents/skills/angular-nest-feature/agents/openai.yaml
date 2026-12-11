@@ -1,0 +1,5 @@
+interface:
+  display_name: "Angular Nest Feature"
+  short_description: "Add a feature end-to-end: packages/domain, Nest API, Angular UI with RU/EN, tests"
+  brand_color: "#FF812F"
+  default_prompt: "Use the angular-nest-feature skill to add this feature end-to-end across packages/domain, apps/server and apps/client, with RU/EN translations and tests."

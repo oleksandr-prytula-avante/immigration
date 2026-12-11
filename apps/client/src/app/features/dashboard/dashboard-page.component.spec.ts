@@ -116,7 +116,8 @@ describe('DashboardPageComponent', () => {
     expect(element.querySelectorAll('.metrics article span')[0]?.textContent).toContain('3');
 
     // Russian interface chrome (robotics-ai palette build).
-    expect(element.querySelector('h1')?.textContent).toContain('Панель стран');
+    expect(element.querySelector('.brand')?.textContent).toContain('Исследование иммиграции');
+    expect(element.querySelector('h1')).toBeNull();
     expect(element.querySelector('.file-button')?.textContent).toContain('Загрузить JSON');
     expect(element.textContent).toContain('Стран в датасете');
     expect(element.textContent).toContain('Маршрутов номада / удалённой работы');
@@ -205,7 +206,7 @@ describe('DashboardPageComponent', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect(element.querySelector('h1')?.textContent).toContain('Country Dashboard');
+    expect(element.querySelector('.brand')?.textContent).toContain('Immigration Research');
     expect(element.querySelector('.file-button')?.textContent).toContain('Upload JSON');
     expect(element.textContent).toContain('Countries in dataset');
     expect(element.querySelector('#detailsPanel')?.textContent).toContain('Country overview');
@@ -216,6 +217,6 @@ describe('DashboardPageComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
-    expect(element.querySelector('h1')?.textContent).toContain('Панель стран');
+    expect(element.querySelector('.brand')?.textContent).toContain('Исследование иммиграции');
   });
 });

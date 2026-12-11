@@ -12,6 +12,7 @@ apps/client/     Angular 21        — панель (standalone, signals, zonele
 apps/server/     NestJS 12          — API (CommonJS/TypeScript)
 packages/domain/ @immigration/domain — каноническая доменная логика (plain ESM)
 data/all-countries.json             — датасет из 193 стран (канонический путь!)
+research/                           — research_prompt.md + immigration_research.mjs
 scripts/                            — research/validate/import (node .mjs)
 supabase/migrations/                — SQL-миграции
 tests/                              — node:test (домен, скрипты, тема, API)
@@ -39,6 +40,9 @@ npm run db:setup     # миграции + импорт в Supabase (нужен S
 ## Обязательная проверка
 
 - После любых изменений: `npm run check` должен завершаться с exit 0.
+  Хуки husky повторяют гейты локально: pre-commit — сборка сервера + тесты
+  + валидация датасета, pre-push — полный check (активируются после
+  `npm install` через скрипт `prepare`).
 - `npm test` без предварительной сборки пропускает API-тесты (`tests/api.test.mjs`
   сам сообщает skip, если нет `apps/server/dist/main.js`) — это ожидаемо.
 - Не ломай существующие тесты ради новых изменений; если меняешь поведение —
@@ -65,11 +69,15 @@ npm run db:setup     # миграции + импорт в Supabase (нужен S
   npm запускает workspace-скрипты из `apps/server`, поэтому относительные
   пути от `process.cwd()` сломаются. Используй хелперы из
   `apps/server/src/config/configuration.ts`.
-- **Интерфейс на русском.** Все пользовательские строки клиента — на русском
-  (см. `apps/client/AGENTS.md`). Тексты внутри самого датасета
+- **Интерфейс двуязычный (RU/EN).** Строки — в
+  `apps/client/src/app/core/i18n/translations.ts` (ключи в обеих языках,
+  паритет проверяет тест), переключатель в фиксированной шапке, выбор
+  хранится в localStorage. Тексты внутри датасета
   (описания, примечания, названия источников) — данные, их не переводят.
 - **Палитра** — со страницы robotics-ai сайта opryavante.dev, токены в
-  `apps/client/src/styles.css`; `tests/theme.test.mjs` стережёт её от дрейфа.
+  `apps/client/src/styles.css`: фиксированная шапка с blur, панели и поля
+  без бордеров, градиенты, Inter 16px; `tests/theme.test.mjs` стережёт это
+  от дрейфа.
 - **GitHub Pages:** `.github/workflows/pages.yml` деплоит только клиент.
   Статического API там нет: `scripts/build-static-data.mjs` генерирует
   `assets/static-data/` (список + детали по странам, та же нормализация),
@@ -89,6 +97,14 @@ npm run db:setup     # миграции + импорт в Supabase (нужен S
 - Имена и структура — как в соседнем коде; не вводи параллельных абстракций
   без необходимости.
 - Форматтер не настроен специально — пиши в существующем стиле файлов.
+
+## Скиллы для агентов
+
+Канонические скиллы лежат в `.agents/skills/` (открытый agent-skills стандарт):
+`research-country`, `angular-nest-feature`, `deploy-pages` — каждый с
+`agents/openai.yaml` для Codex. `.opencode/skills` — симлинк на тот же каталог
+(OpenCode), Codex читает `.agents/skills` напрямую. Не дублируй скиллы между
+каталогами: правь только в `.agents/skills/`.
 
 ## Git
 

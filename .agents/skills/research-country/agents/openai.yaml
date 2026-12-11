@@ -1,0 +1,5 @@
+interface:
+  display_name: "Research Country"
+  short_description: "Research or refresh one country's immigration record and validate the dataset"
+  brand_color: "#FF812F"
+  default_prompt: "Use the research-country skill to research Portugal with research/immigration_research.mjs, validate the dataset, and keep data/all-countries.json consistent."
