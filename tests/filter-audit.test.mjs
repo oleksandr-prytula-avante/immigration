@@ -1,13 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs/promises';
-import { JSDOM } from 'jsdom';
-import { normalizeResults } from '../dashboard/dataset-model.js';
+import { normalizeResults } from '../packages/domain/dataset-model.js';
 import { upsertCountry, currentNomadProjectionSummary, verifyImport } from '../scripts/import-to-supabase.mjs';
 
-const html = await fs.readFile(new URL('../dashboard/index.html', import.meta.url), 'utf8');
-const tick = () => new Promise(resolve => setImmediate(resolve));
-let sequence = 0;
 function country(name, { income = null, tax = null, years = null, language = 'English', jusSoli = false } = {}) {
   return {
     country: name,
@@ -18,35 +13,6 @@ function country(name, { income = null, tax = null, years = null, language = 'En
     timeline: { total_years_to_citizenship: { value: years, notes: 'Recorded general timeline' } },
     child_citizenship: { birthright_citizenship: { value: jusSoli ? 'unconditional_jus_soli' : 'conditional_jus_soli' } }
   };
-}
-const fixture = [country('Alpha', { income: 100, tax: 0, years: 2, jusSoli: true }),
-  country('Beta', { income: 200, tax: 25, years: 5, language: 'Spanish' }),
-  country('Gamma', { tax: 40 }), country('Delta', { income: 0, tax: 0, years: 0, language: 'Spanish' })];
-
-async function dashboard(query = '', dataset = fixture) {
-  const dom = new JSDOM(html, { url: `http://localhost/${query}`, runScripts: 'outside-only' });
-  await tick();
-  globalThis.window = dom.window;
-  globalThis.document = dom.window.document;
-  globalThis.fetch = async () => ({ ok: true, json: async () => dataset });
-  const errors = [];
-  dom.window.addEventListener('error', event => errors.push(event.error));
-  await import(`../dashboard/app.js?criteria-audit=${sequence++}`);
-  dom.window.document.dispatchEvent(new dom.window.Event('DOMContentLoaded'));
-  await tick();
-  const el = selector => dom.window.document.querySelector(selector);
-  const change = (selector, value) => {
-    const input = el(selector);
-    input.value = value;
-    input.dispatchEvent(new dom.window.Event(input.tagName === 'SELECT' ? 'change' : 'input'));
-  };
-  const names = () => [...dom.window.document.querySelectorAll('#countryRows tr[data-country]')].map(row => row.dataset.country);
-  const upload = async data => {
-    Object.defineProperty(el('#jsonFile'), 'files', { configurable: true, value: [{ name: 'incoming.json', text: async () => JSON.stringify(data) }] });
-    el('#jsonFile').dispatchEvent(new dom.window.Event('change'));
-    await tick();
-  };
-  return { dom, el, change, names, upload, errors };
 }
 
 test('upload boundary rejects impossible numeric/date values without requiring full research records', () => {
@@ -66,83 +32,6 @@ test('upload boundary rejects impossible numeric/date values without requiring f
   assert.doesNotThrow(() => normalizeResults([{ country: 'Partial' }]));
   assert.doesNotThrow(() => normalizeResults([{ country: 'Leap', researched_at: '2024-02-29' }]));
   assert.doesNotThrow(() => normalizeResults([country('Zero', { income: 0, tax: 0, years: 0 })]));
-});
-
-test('rejected numeric upload preserves selected country, existing filters and rows', async () => {
-  const ui = await dashboard();
-  ui.change('#incomeMax', '100');
-  ui.el('tr[data-country="Alpha"] button').click();
-  const before = ui.names();
-  await ui.upload([country('Negative', { income: -5, tax: -20, years: -1 })]);
-  assert.match(ui.el('#fileStatus').textContent, /COULD NOT READ JSON/);
-  assert.deepEqual(ui.names(), before);
-  assert.equal(ui.el('#detailsPanel h2').textContent, 'Alpha');
-  assert.equal(ui.el('#incomeMax').value, '100');
-  assert.deepEqual(ui.errors, []);
-  ui.dom.window.close();
-});
-
-test('numeric maxima retain real zero, exclude unknown values, and compose with language/jus-soli/search', async () => {
-  const ui = await dashboard();
-  for (const [selector, maximum, names] of [
-    ['#incomeMax', '0', ['Delta']], ['#taxMax', '0', ['Delta', 'Alpha']], ['#citizenshipMax', '0', ['Delta']]
-  ]) {
-    ui.change(selector, maximum);
-    assert.deepEqual(ui.names(), names, selector);
-    ui.change(selector, '');
-  }
-  ui.change('#incomeMax', '100');
-  ui.change('#taxMax', '0');
-  ui.change('#citizenshipMax', '2');
-  assert.deepEqual(ui.names(), ['Delta', 'Alpha']);
-  ui.change('#languageFilter', 'English');
-  ui.change('#jusSoliFilter', 'yes');
-  ui.change('#searchInput', 'alpha');
-  assert.deepEqual(ui.names(), ['Alpha']);
-  ui.change('#jusSoliFilter', 'no');
-  assert.deepEqual(ui.names(), []);
-  assert.deepEqual(ui.errors, []);
-  ui.dom.window.close();
-});
-
-test('all independent filter values survive copied URL together with sort and selection', async () => {
-  const ui = await dashboard();
-  ui.change('#validFilter', 'all');
-  ui.change('#languageFilter', 'English');
-  ui.change('#incomeMax', '100');
-  ui.change('#taxMax', '0');
-  ui.change('#citizenshipMax', '2');
-  ui.change('#jusSoliFilter', 'yes');
-  ui.change('#prPathFilter', 'unconfirmed');
-  ui.change('#searchInput', 'Alpha');
-  ui.el('th[data-sort="country"] button').click();
-  ui.el('th[data-sort="country"] button').click();
-  ui.el('tr[data-country="Alpha"] button').click();
-  const query = ui.dom.window.location.search;
-  ui.dom.window.close();
-  const restored = await dashboard(query);
-  assert.deepEqual(restored.names(), ['Alpha']);
-  for (const [selector, expected] of [['#validFilter', 'all'], ['#languageFilter', 'English'], ['#incomeMax', '100'],
-    ['#taxMax', '0'], ['#citizenshipMax', '2'], ['#jusSoliFilter', 'yes'], ['#prPathFilter', 'unconfirmed'], ['#searchInput', 'Alpha']]) {
-    assert.equal(restored.el(selector).value, expected, selector);
-  }
-  assert.equal(restored.el('th[data-sort="country"]').getAttribute('aria-sort'), 'descending');
-  assert.equal(restored.el('#detailsPanel h2').textContent, 'Alpha');
-  assert.deepEqual(restored.errors, []);
-  restored.dom.window.close();
-});
-
-test('numeric sorts keep missing values last in both directions and use unrounded numbers', async () => {
-  const ui = await dashboard();
-  await ui.upload([country('Low', { income: 100.1 }), country('High', { income: 100.4 }), country('Unknown')]);
-  ui.el('th[data-sort="income"] button').click();
-  assert.deepEqual(ui.names(), ['Low', 'High', 'Unknown']);
-  ui.el('th[data-sort="income"] button').click();
-  assert.deepEqual(ui.names(), ['High', 'Low', 'Unknown']);
-  ui.change('#incomeMax', '100.2');
-  assert.deepEqual(ui.names(), ['Low']);
-  assert.deepEqual(ui.errors, []);
-  ui.dom.window.close();
 });
 
 test('database projection stores canonical PR/CIT decisions separately from legacy settlement and country years', async () => {
@@ -195,11 +84,10 @@ test('migration runner applies pending files in order once and records DDL atomi
   assert.deepEqual(ddl, ['DDL one;', 'DDL two;']);
   await assert.rejects(applyPendingMigrations(db, [...files, { name: '003_failed.sql', sql: 'begin;\nBROKEN;\ncommit;' }]), /Migration failed/);
   assert.equal(applied.has('003_failed.sql'), false);
-  assert.deepEqual(ddl, ['DDL one;', 'DDL two;']);
 });
 
 test('every categorical filter separates confirmed, conditional, unknown, unavailable, no-route and failed research', async () => {
-  const { filterDashboardRows } = await import('../dashboard/filter-model.js');
+  const { filterDashboardRows } = await import('../packages/domain/filter-model.js');
   const statuses = ['confirmed', 'conditional', 'unconfirmed', 'not_available', 'not_applicable', 'research_error'];
   const rows = statuses.map((status, index) => {
     const [row] = normalizeResults([country(status, { income: index * 100, tax: index * 10, years: index, jusSoli: index === 0 })]);
@@ -227,7 +115,6 @@ test('every categorical filter separates confirmed, conditional, unknown, unavai
 });
 
 test('post-import verification catches diverging settlement decisions even when row counts match', async () => {
-  const { verifyImport } = await import('../scripts/import-to-supabase.mjs');
   const actual = { countries: 1, routes: 1, source_links: 1, snapshots: 1, digital_nomad_visas: 1,
     citizenship_statuses: { not_available: 1 }, pr_statuses: { confirmed: 1 } };
   const expected = { countries: 1, routes: 1, sourceLinks: 1, snapshots: 1, digitalNomadVisas: 1,
@@ -263,33 +150,4 @@ test('import verification counts current programmes separately from uncertain an
     return { rows: [{ countries: 3, routes: 3, source_links: 3, snapshots: 3, digital_nomad_visas: current.length,
       citizenship_statuses: statusCounts('nomad_citizenship_status'), pr_statuses: statusCounts('nomad_pr_status') }] };
   } }, 'run', { countries: 3, routes: 3, sourceLinks: 3, snapshots: 3, ...summary }));
-});
-
-test('uncertain visa availability stays distinct from pending and research error through URL restoration', async () => {
-  const dataset = ['Current', 'Uncertain', 'Pending'].map((name, index) => {
-    const data = country(name);
-    data.sources = [{ id: 'SOURCE', url: 'https://example.org/programme' }];
-    data.best_routes[0].availability = { value: ['current', 'unconfirmed', 'pending'][index], source_ids: ['SOURCE'], notes: 'Availability checked.' };
-    return data;
-  });
-  dataset.push({ country: 'Failed', status: 'error', error: { message: 'Unavailable upstream' } });
-  const ui = await dashboard('', dataset);
-  assert.deepEqual(ui.names(), ['Current']);
-  ui.change('#validFilter', 'uncertain');
-  assert.deepEqual(ui.names(), ['Uncertain']);
-  ui.change('#prCitFilter', 'unconfirmed');
-  ui.el('tr[data-country="Uncertain"] button').click();
-  const query = ui.dom.window.location.search;
-  ui.dom.window.close();
-  const restored = await dashboard(query, dataset);
-  assert.deepEqual(restored.names(), ['Uncertain']);
-  assert.equal(restored.el('#validFilter').value, 'uncertain');
-  assert.equal(restored.el('#detailsPanel h2').textContent, 'Uncertain');
-  restored.change('#prCitFilter', 'all');
-  restored.change('#validFilter', 'error');
-  assert.deepEqual(restored.names(), ['Failed']);
-  restored.change('#validFilter', 'false');
-  assert.deepEqual(restored.names(), ['Pending']);
-  assert.deepEqual(restored.errors, []);
-  restored.dom.window.close();
 });

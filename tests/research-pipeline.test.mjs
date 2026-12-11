@@ -9,7 +9,7 @@ import { validateResearchResult } from "../immigration_research.mjs";
 import { readValidCheckpoint, validateCountryResult } from "../scripts/research-with-codex.mjs";
 import { assertResearchState, refreshResearchMetadata, saveResearchState } from "../scripts/research-state.mjs";
 
-const document = JSON.parse(await readFile(new URL("../dashboard/data/all-countries.json", import.meta.url), "utf8"));
+const document = JSON.parse(await readFile(new URL("../data/all-countries.json", import.meta.url), "utf8"));
 const countries = document.results.map(item => item.country);
 const today = new Date().toISOString().slice(0, 10);
 const fixture = () => structuredClone(document.results.find(item => item.country === "Uruguay").data);

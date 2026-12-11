@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { normalizeResults, matchesMaximum, compareNullableNumbers, numberValue, safeHttpUrl, languageKey } from '../dashboard/dataset-model.js';
-import { digitalNomadCitizenshipStatus, digitalNomadCitizenshipCategory } from '../dashboard/route-semantics.js';
+import { normalizeResults, matchesMaximum, compareNullableNumbers, numberValue, safeHttpUrl, languageKey } from '../packages/domain/dataset-model.js';
+import { digitalNomadCitizenshipStatus, digitalNomadCitizenshipCategory } from '../packages/domain/route-semantics.js';
 
-const document = JSON.parse(fs.readFileSync(new URL('../dashboard/data/all-countries.json', import.meta.url)));
+const document = JSON.parse(fs.readFileSync(new URL('../data/all-countries.json', import.meta.url)));
 const rows = normalizeResults(document);
 
 test('every table row agrees with canonical citizenship classification', () => {

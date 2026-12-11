@@ -12,7 +12,7 @@ import { assertResearchState, refreshResearchMetadata, saveResearchState } from 
 await loadDotEnv();
 
 const DEFAULT_MODEL = process.env.OPENAI_MODEL || "gpt-5.4-mini";
-const DEFAULT_OUT = "dashboard/data/all-countries.json";
+const DEFAULT_OUT = "data/all-countries.json";
 
 const args = parseArgs(process.argv.slice(2));
 const model = args.model || DEFAULT_MODEL;

@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { digitalNomadCitizenshipStatus, digitalNomadVisaRoute } from "../dashboard/route-semantics.js";
+import { digitalNomadCitizenshipStatus, digitalNomadVisaRoute } from "../packages/domain/route-semantics.js";
 import { normalizeUrl, validISODate, validateDatasetDocument } from "../scripts/validate-dataset.mjs";
 
-const document = JSON.parse(readFileSync(new URL("../dashboard/data/all-countries.json", import.meta.url), "utf8"));
+const document = JSON.parse(readFileSync(new URL("../data/all-countries.json", import.meta.url), "utf8"));
 const countries = JSON.parse(readFileSync(new URL("../countries.un-members-193.json", import.meta.url), "utf8"));
 function fixture() {
   return { results: [structuredClone(document.results[0])] };

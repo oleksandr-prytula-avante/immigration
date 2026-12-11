@@ -8,8 +8,8 @@ import {
   digitalNomadCitizenshipStatus,
   digitalNomadVisaRoute,
   hasDigitalNomadVisa, hasRecordedNomadRoute, nomadRouteAvailability
-} from "../dashboard/route-semantics.js";
-import { citizenshipReviewIssues, nomadCitizenshipReview } from "../dashboard/citizenship-review.js";
+} from "../packages/domain/route-semantics.js";
+import { citizenshipReviewIssues, nomadCitizenshipReview } from "../packages/domain/citizenship-review.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const countrySchema = JSON.parse(readFileSync(path.join(root, "scripts/country-research.schema.json"), "utf8"));
@@ -412,7 +412,7 @@ function duplicates(values) {
 }
 
 async function main() {
-  const inputPath = path.resolve(root, process.argv[2] || "dashboard/data/all-countries.json");
+  const inputPath = path.resolve(root, process.argv[2] || "data/all-countries.json");
   const [document, expectedCountries] = await Promise.all([
     fs.readFile(inputPath, "utf8").then(JSON.parse),
     fs.readFile(path.join(root, "countries.un-members-193.json"), "utf8").then(JSON.parse)

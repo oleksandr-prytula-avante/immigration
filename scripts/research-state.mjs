@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
-import { hasRecordedNomadRoute } from "../dashboard/route-semantics.js";
+import { hasRecordedNomadRoute } from "../packages/domain/route-semantics.js";
 import { validISODate } from "./validate-dataset.mjs";
 
 export function assertResearchState(state) {

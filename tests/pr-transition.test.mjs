@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { nomadPrTransition } from "../dashboard/pr-transition.js";
-import { digitalNomadCitizenshipStatus, digitalNomadVisaRoute, hasDigitalNomadVisa, hasRecordedNomadRoute, nomadRouteAvailability } from "../dashboard/route-semantics.js";
+import { nomadPrTransition } from "../packages/domain/pr-transition.js";
+import { digitalNomadCitizenshipStatus, digitalNomadVisaRoute, hasDigitalNomadVisa, hasRecordedNomadRoute, nomadRouteAvailability } from "../packages/domain/route-semantics.js";
 import { prTransitionSchema } from "../scripts/pr-transition-schema.mjs";
 import { validISODate, validateDatasetDocument } from "../scripts/validate-dataset.mjs";
 
-const dataset = JSON.parse(readFileSync(new URL("../dashboard/data/all-countries.json", import.meta.url), "utf8"));
+const dataset = JSON.parse(readFileSync(new URL("../data/all-countries.json", import.meta.url), "utf8"));
 const countrySchema = JSON.parse(readFileSync(new URL("../scripts/country-research.schema.json", import.meta.url), "utf8"));
 
 function fixture(reviewOverrides = {}) {

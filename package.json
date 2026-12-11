@@ -3,22 +3,31 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
-    "dashboard": "node serve-dashboard.mjs",
+    "dev:server": "npm run start:dev -w @immigration/server",
+    "dev:client": "npm run start -w @immigration/client",
+    "build:server": "npm run build -w @immigration/server",
+    "build:client": "npm run build -w @immigration/client",
+    "build:static-data": "node scripts/build-static-data.mjs",
+    "build:pages": "npm run build:static-data && npm run build:client",
+    "build": "npm run build:server && npm run build:client",
+    "start": "npm run start:prod -w @immigration/server",
+    "test": "node --test",
+    "test:client": "npm run test -w @immigration/client",
     "data:validate": "node scripts/validate-dataset.mjs",
     "db:migrate": "node scripts/apply-supabase-migration.mjs",
     "db:import": "node scripts/import-to-supabase.mjs",
     "db:setup": "npm run db:migrate && npm run db:import",
     "research": "node immigration_research.mjs",
     "research:test-one": "node immigration_research.mjs --country Estonia --out data/test-estonia.json",
-    "test": "node --test",
-    "check": "npm test && npm run data:validate && node scripts/import-to-supabase.mjs --validate-only"
+    "check": "npm run build:static-data && npm run build && npm test && npm run test:client && npm run data:validate && node scripts/import-to-supabase.mjs --validate-only"
   },
   "dependencies": {
     "openai": "^6.0.0",
     "pg": "^8.22.0"
-  },
-  "devDependencies": {
-    "jsdom": "^29.1.1"
   }
 }

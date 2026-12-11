@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
-import { digitalNomadCitizenshipCategory, digitalNomadCitizenshipRoute, digitalNomadCitizenshipStatus, digitalNomadVisaRoute, hasDigitalNomadVisa, hasRecordedNomadRoute, nomadRouteAvailability } from "../dashboard/route-semantics.js";
-import { citizenshipReviewIssues, nomadCitizenshipReview } from "../dashboard/citizenship-review.js";
+import { digitalNomadCitizenshipCategory, digitalNomadCitizenshipRoute, digitalNomadCitizenshipStatus, digitalNomadVisaRoute, hasDigitalNomadVisa, hasRecordedNomadRoute, nomadRouteAvailability } from "../packages/domain/route-semantics.js";
+import { citizenshipReviewIssues, nomadCitizenshipReview } from "../packages/domain/citizenship-review.js";
 import { citizenshipReviewSchema } from "../scripts/citizenship-review-schema.mjs";
 import { routeAvailabilitySchema } from "../scripts/route-availability-schema.mjs";
 import { validateDatasetDocument } from "../scripts/validate-dataset.mjs";
 
-const dataset = JSON.parse(fs.readFileSync(new URL("../dashboard/data/all-countries.json", import.meta.url)));
+const dataset = JSON.parse(fs.readFileSync(new URL("../data/all-countries.json", import.meta.url)));
 const country = name => structuredClone(dataset.results.find(item => item.country === name).data);
 const schema = JSON.parse(fs.readFileSync(new URL("../scripts/country-research.schema.json", import.meta.url)));
 

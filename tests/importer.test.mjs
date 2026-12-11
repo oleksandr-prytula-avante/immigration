@@ -5,11 +5,11 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { normalizeResults } from "../dashboard/dataset-model.js";
+import { normalizeResults } from "../packages/domain/dataset-model.js";
 import { parseArgs, replaceRoutes, replaceSources, upsertCountry } from "../scripts/import-to-supabase.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-const document = JSON.parse(await readFile(path.join(root, "dashboard/data/all-countries.json"), "utf8"));
+const document = JSON.parse(await readFile(path.join(root, "data/all-countries.json"), "utf8"));
 
 function queryRecorder() {
   return {

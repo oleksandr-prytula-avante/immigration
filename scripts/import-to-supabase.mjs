@@ -3,7 +3,7 @@ import path from "node:path";
 import process from "node:process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import pg from "pg";
-import { normalizeResults } from "../dashboard/dataset-model.js";
+import { normalizeResults } from "../packages/domain/dataset-model.js";
 import { databaseUrl, loadLocalEnv } from "./db-env.mjs";
 import { normalizeUrl, validISODate, validateDatasetDocument } from "./validate-dataset.mjs";
 
@@ -14,7 +14,7 @@ async function main() {
   await loadLocalEnv(root);
 
   const args = parseArgs(process.argv.slice(2));
-  const inputPath = path.resolve(root, args.file || "dashboard/data/all-countries.json");
+  const inputPath = path.resolve(root, args.file || "data/all-countries.json");
   const document = JSON.parse(await fs.readFile(inputPath, "utf8"));
   const results = Array.isArray(document.results) ? document.results : [];
   const expectedCountries = JSON.parse(

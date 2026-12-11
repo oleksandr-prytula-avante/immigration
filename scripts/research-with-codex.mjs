@@ -9,7 +9,7 @@ import { assertResearchState, refreshResearchMetadata, saveResearchState } from 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const args = parseArgs(process.argv.slice(2));
 const countriesPath = path.join(root, "countries.un-members-193.json");
-const datasetPath = path.resolve(root, args.out || "dashboard/data/all-countries.json");
+const datasetPath = path.resolve(root, args.out || "data/all-countries.json");
 const schemaPath = path.resolve(root, args.schema || "scripts/country-research.schema.json");
 const runDirectory = path.resolve(root, args.runDir || ".research-runs");
 const today = args.date || new Date().toISOString().slice(0, 10);
