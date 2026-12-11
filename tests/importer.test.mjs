@@ -5,8 +5,8 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { normalizeResults } from "../packages/domain/dataset-model.js";
-import { parseArgs, replaceRoutes, replaceSources, upsertCountry } from "../scripts/import-to-supabase.mjs";
+import { normalizeResults } from "../packages/domain/src/dataset-model.ts";
+import { parseArgs, replaceRoutes, replaceSources, upsertCountry } from "../scripts/import-to-supabase.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const document = JSON.parse(await readFile(path.join(root, "data/all-countries.json"), "utf8"));
@@ -86,10 +86,10 @@ test("partial CLI import validates a subset without needing a database connectio
   try {
     const inputPath = path.join(directory, "partial.json");
     await writeFile(inputPath, JSON.stringify({ results: [document.results[0]] }));
-    const valid = spawnSync(process.execPath, ["scripts/import-to-supabase.mjs", "--file", inputPath, "--allow-partial", "--validate-only"], { cwd: root, encoding: "utf8" });
+    const valid = spawnSync(process.execPath, ["--import", "tsx", "scripts/import-to-supabase.ts", "--file", inputPath, "--allow-partial", "--validate-only"], { cwd: root, encoding: "utf8" });
     assert.equal(valid.status, 0, valid.stderr);
     assert.match(valid.stdout, /valid dataset: 1 countries; 1 ok/);
-    const complete = spawnSync(process.execPath, ["scripts/import-to-supabase.mjs", "--file", inputPath, "--validate-only"], { cwd: root, encoding: "utf8" });
+    const complete = spawnSync(process.execPath, ["--import", "tsx", "scripts/import-to-supabase.ts", "--file", inputPath, "--validate-only"], { cwd: root, encoding: "utf8" });
     assert.notEqual(complete.status, 0);
     assert.match(complete.stderr, /Expected 193 results, found 1/);
   } finally {

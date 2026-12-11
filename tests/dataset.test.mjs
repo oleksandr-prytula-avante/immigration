@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { digitalNomadCitizenshipStatus, digitalNomadVisaRoute } from "../packages/domain/route-semantics.js";
-import { normalizeUrl, validISODate, validateDatasetDocument } from "../scripts/validate-dataset.mjs";
+import { digitalNomadCitizenshipStatus, digitalNomadVisaRoute } from "../packages/domain/src/route-semantics.ts";
+import { normalizeUrl, validISODate, validateDatasetDocument } from "../research/validate-dataset.ts";
 
 const document = JSON.parse(readFileSync(new URL("../data/all-countries.json", import.meta.url), "utf8"));
 const countries = JSON.parse(readFileSync(new URL("../countries.un-members-193.json", import.meta.url), "utf8"));

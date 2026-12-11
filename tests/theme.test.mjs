@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 
-const styles = await fs.readFile(new URL('../apps/client/src/styles.css', import.meta.url), 'utf8');
-const indexHtml = await fs.readFile(new URL('../apps/client/src/index.html', import.meta.url), 'utf8');
+const styles = await fs.readFile(new URL('../front/src/styles.css', import.meta.url), 'utf8');
+const indexHtml = await fs.readFile(new URL('../front/src/index.html', import.meta.url), 'utf8');
 
 function tokenEquals(name, expected) {
   const match = styles.match(new RegExp(`--${name}:\\s*([^;]+);`));
@@ -72,7 +72,7 @@ test('robotics-ai gradient treatments soften the panels', () => {
 
 test('fixed blurred header, borderless elements and site typography', () => {
   // Fixed header like the robotics-ai topbar (74px, sticky, blurred).
-  assert.match(styles, /\.topbar\s*\{[^}]*position:\s*sticky[^}]*top:\s*0[^}]*height:\s*74px/);
+  assert.match(styles, /\.topbar\s*\{[^}]*position:\s*sticky[^}]*top:\s*0[^}]*height:\s*var\(--header-h\)/);
   assert.match(styles, /\.topbar\s*\{[^}]*backdrop-filter:\s*blur\(16px\)/);
   assert.match(styles, /\.brand-mark\s*\{[^}]*background:\s*var\(--surface-active\)/);
   // Borderless panels and fields (site screen revision), row separators stay.
@@ -84,6 +84,15 @@ test('fixed blurred header, borderless elements and site typography', () => {
   assert.match(styles, /\.filters label:focus-within\s*\{[^}]*background:\s*var\(--surface-hover\)/);
   assert.match(styles, /tbody tr\.active \.country-name\s*\{[^}]*color:\s*var\(--accent-soft\)/);
   assert.match(styles, /th\[aria-sort="ascending"\] button,\s*th\[aria-sort="descending"\] button\s*\{[^}]*color:\s*var\(--accent-soft\)/);
+  // Right details panel sticks below the fixed header and scrolls internally.
+  assert.match(styles, /--header-h:\s*74px;/);
+  assert.match(styles, /\.details\s*\{[^}]*top:\s*calc\(var\(--header-h\) \+ 18px\)/);
+  assert.match(styles, /\.details\s*\{[^}]*max-height:\s*calc\(100vh - var\(--header-h\) - 36px\)/);
+  assert.match(styles, /grid-template-columns:\s*minmax\(0, 1fr\) minmax\(380px, 460px\)/);
+  // Header actions share one height (language switch and upload button).
+  assert.match(styles, /\.lang-switch\s*\{[^}]*height:\s*40px;/);
+  assert.match(styles, /\.lang-switch button\s*\{[^}]*height:\s*34px;/);
+  assert.match(styles, /\.file-button\s*\{[^}]*min-height:\s*40px;/);
   // Typography and button sizes from the site.
   assert.match(styles, /font-size:\s*16px;\s*line-height:\s*1\.6;/);
   assert.match(styles, /\.file-button\s*\{[^}]*padding:\s*10px 16px[^}]*font-size:\s*13px/);

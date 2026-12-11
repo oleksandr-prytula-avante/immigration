@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { normalizeResults, matchesMaximum, compareNullableNumbers, numberValue, safeHttpUrl, languageKey } from '../packages/domain/dataset-model.js';
-import { digitalNomadCitizenshipStatus, digitalNomadCitizenshipCategory } from '../packages/domain/route-semantics.js';
+import { normalizeResults, matchesMaximum, compareNullableNumbers, numberValue, safeHttpUrl, languageKey } from '../packages/domain/src/dataset-model.ts';
+import { digitalNomadCitizenshipStatus, digitalNomadCitizenshipCategory } from '../packages/domain/src/route-semantics.ts';
 
 const document = JSON.parse(fs.readFileSync(new URL('../data/all-countries.json', import.meta.url)));
 const rows = normalizeResults(document);

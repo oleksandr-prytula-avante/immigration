@@ -4,34 +4,41 @@
   "private": true,
   "type": "module",
   "workspaces": [
-    "apps/*",
+    "front",
+    "back",
     "packages/*"
   ],
   "scripts": {
-    "dev:server": "npm run start:dev -w @immigration/server",
-    "dev:client": "npm run start -w @immigration/client",
-    "build:server": "npm run build -w @immigration/server",
-    "build:client": "npm run build -w @immigration/client",
-    "build:static-data": "node scripts/build-static-data.mjs",
+    "dev:server": "npm run start:dev -w @immigration/back",
+    "dev:client": "npm run start -w @immigration/front",
+    "build:server": "npm run build:domain && npm run build -w @immigration/back",
+    "build:client": "npm run build -w @immigration/front",
+    "build:static-data": "tsx scripts/build-static-data.ts",
     "build:pages": "npm run build:static-data && npm run build:client",
     "build": "npm run build:server && npm run build:client",
-    "start": "npm run start:prod -w @immigration/server",
-    "test": "node --test",
-    "test:client": "npm run test -w @immigration/client",
-    "data:validate": "node scripts/validate-dataset.mjs",
-    "db:migrate": "node scripts/apply-supabase-migration.mjs",
-    "db:import": "node scripts/import-to-supabase.mjs",
+    "start": "npm run start:prod -w @immigration/back",
+    "test": "npm run build:domain && node --import tsx --test",
+    "test:client": "npm run test -w @immigration/front",
+    "data:validate": "tsx research/validate-dataset.ts",
+    "db:migrate": "tsx scripts/apply-supabase-migration.ts",
+    "db:import": "tsx scripts/import-to-supabase.ts",
     "db:setup": "npm run db:migrate && npm run db:import",
-    "research": "node research/immigration_research.mjs",
-    "research:test-one": "node research/immigration_research.mjs --country Estonia --out data/test-estonia.json",
-    "check": "npm run build:static-data && npm run build && npm test && npm run test:client && npm run data:validate && node scripts/import-to-supabase.mjs --validate-only",
-    "prepare": "husky"
+    "research": "tsx research/immigration_research.ts",
+    "research:test-one": "tsx research/immigration_research.ts --country Estonia --out data/test-estonia.json",
+    "check": "npm run build:static-data && npm run build && npm run typecheck:scripts && npm test && npm run test:client && npm run data:validate && tsx scripts/import-to-supabase.ts --validate-only",
+    "prepare": "husky",
+    "build:domain": "npm run build -w @immigration/domain",
+    "typecheck:scripts": "tsc -p tsconfig.scripts.json"
   },
   "dependencies": {
     "openai": "^6.0.0",
     "pg": "^8.22.0"
   },
   "devDependencies": {
-    "husky": "^9.1.7"
+    "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
+    "husky": "^9.1.7",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
   }
 }

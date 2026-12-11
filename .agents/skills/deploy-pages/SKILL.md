@@ -18,8 +18,8 @@ npm run dev:client   # Angular dev server on :4200, proxies /api to Nest
 ## Production (single process)
 
 ```bash
-npm run build        # @immigration/server, then @immigration/client
-npm start            # Nest serves API + apps/client/dist/client/browser on PORT (3000)
+npm run build        # @immigration/back, then @immigration/front
+npm start            # Nest serves API + front/dist/front/browser on PORT (3000)
 ```
 
 Verify with `curl http://127.0.0.1:3000/api/health` and the dashboard at
@@ -32,10 +32,10 @@ Verify with `curl http://127.0.0.1:3000/api/health` and the dashboard at
 GitHub Pages cannot run the Nest server. `.github/workflows/pages.yml`
 deploys on push to `main` (or manual dispatch) in this order:
 `npm ci` → `npm run check` → `npm run build:pages` → upload
-`apps/client/dist/client/browser`.
+`front/dist/front/browser`.
 
 `build:pages` = `build:static-data` + client build.
-`scripts/build-static-data.mjs` generates, from `data/all-countries.json`
+`scripts/build-static-data.ts` generates, from `data/all-countries.json`
 using the canonical `@immigration/domain` normalization:
 
 - `assets/static-data/list.json` — same shape as `GET /api/countries`
@@ -60,5 +60,5 @@ One-time setup if the deploy job fails on the Pages step: repository
 - Eyeball the result: dashboard loads, default filter shows the nomad
   routes, switching RU/EN works, and (on Pages) details open from the
   static bundle. Simulate Pages locally by serving
-  `apps/client/dist/client/browser` under a sub-path and checking
+  `front/dist/front/browser` under a sub-path and checking
   `assets/static-data/list.json` resolves.

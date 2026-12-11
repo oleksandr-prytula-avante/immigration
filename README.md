@@ -11,23 +11,22 @@ npm-workspaces monorepo. Normalization/filtering rules live in one shared
 domain package used by the API, the research scripts and the tests.
 
 ```text
-apps/
-  client/        Angular 21 app (standalone components, signals, zoneless)
-    src/app/
-      core/      API service, models, filtering/sorting, formatting, URL state, i18n
-      features/  dashboard page, filter panel, country table, country details
-      shared/    status pill, sourced-value rendering
-  server/        NestJS 12 API (CommonJS/TypeScript)
-    src/
-      config/    env configuration (PORT, DATA_SOURCE, DATA_FILE, ...)
-      countries/ controller, service, file + database repositories
-      health/    GET /api/health
+front/           Angular 21 app (standalone components, signals, zoneless)
+  src/app/
+    core/        API service, models, filtering/sorting, formatting, URL state, i18n
+    features/    dashboard page, filter panel, country table, country details
+    shared/      status pill, sourced-value rendering
+back/            NestJS 12 API (CommonJS/TypeScript)
+  src/
+    config/      env configuration (PORT, DATA_SOURCE, DATA_FILE, ...)
+    countries/   controller, service, file + database repositories
+    health/      GET /api/health
 packages/
   domain/        @immigration/domain - validation/normalization, nomad route,
-                 PR & citizenship reviews, filtering and sorting (plain ESM)
+                 PR & citizenship reviews, filtering and sorting (TypeScript)
 data/
   all-countries.json   canonical 193-country research dataset
-research/        research_prompt.md + immigration_research.mjs entry script
+research/        research_prompt.md + immigration_research.ts entry script
 scripts/         research, validation and Supabase import tooling (unchanged workflow)
 .agents/skills/  agent skills for OpenCode and Codex (.opencode/skills symlinks here)
 .husky/          git hooks (pre-commit fast gate, pre-push full check)
@@ -71,7 +70,7 @@ result JSON locally (it is validated by the API but never stored).
 Production (Nest serves the built Angular client):
 
 ```bash
-npm run build          # builds @immigration/server, then @immigration/client
+npm run build          # builds @immigration/back, then @immigration/front
 npm start              # serves API + dashboard on PORT (default 3000)
 ```
 
@@ -101,7 +100,7 @@ project sub-path.
 | `DATA_FILE`              | `data/all-countries.json`            | Fallback dataset file (relative to the working directory)             |
 | `DATABASE_URL` / `SUPABASE_DB_URL` | —                            | Postgres connection string for the database source                    |
 | `PGSSL_REJECT_UNAUTHORIZED` | `true`                              | Set `false` only if your provider requires it                         |
-| `CLIENT_DIST_PATH`       | `apps/client/dist/client/browser`    | Built client served by Nest when `index.html` exists there            |
+| `CLIENT_DIST_PATH`       | `front/dist/front/browser`    | Built client served by Nest when `index.html` exists there            |
 | `OPENAI_API_KEY`         | —                                      | Required only by the research scripts                                   |
 
 ## Dashboard behaviour
@@ -159,9 +158,9 @@ invent a number from the explanation.
 export OPENAI_API_KEY="your_api_key"
 npm run research                    # all 193 countries (resumable)
 npm run research:test-one           # single-country smoke run (Estonia)
-node research/immigration_research.mjs --country Portugal
-node research/immigration_research.mjs --limit 10
-node research/immigration_research.mjs --force        # full 193-country refresh
+node research/immigration_research.ts --country Portugal
+node research/immigration_research.ts --limit 10
+node research/immigration_research.ts --force        # full 193-country refresh
 ```
 
 The script saves results after each country, so it is safe to stop and
@@ -187,8 +186,8 @@ keep it server-side only. Then:
 npm run db:migrate        # apply pending migrations once
 npm run db:import         # atomically (re-)import data/all-countries.json
 npm run db:setup          # both steps
-node scripts/import-to-supabase.mjs --file data/all-countries.json
-node scripts/import-to-supabase.mjs --validate-only   # dry run, no DB connection
+node scripts/import-to-supabase.ts --file data/all-countries.json
+node scripts/import-to-supabase.ts --validate-only   # dry run, no DB connection
 ```
 
 With a database configured and `DATA_SOURCE=auto` (the default), the API
@@ -213,7 +212,7 @@ node + Angular tests and dataset validation; `pre-push` runs the full check.
 
 ## Agent instructions and skills
 
-`AGENTS.md` at the root (plus nested files in `apps/client`, `apps/server`
+`AGENTS.md` at the root (plus nested files in `front`, `back`
 and `packages/domain`) describes the architecture, commands and conventions
 for coding agents; `CLAUDE.md` imports it for Claude Code and
 `.github/muse-instructions.md` points Copilot at the same files.

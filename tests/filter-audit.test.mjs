@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeResults } from '../packages/domain/dataset-model.js';
-import { upsertCountry, currentNomadProjectionSummary, verifyImport } from '../scripts/import-to-supabase.mjs';
+import { normalizeResults } from '../packages/domain/src/dataset-model.ts';
+import { upsertCountry, currentNomadProjectionSummary, verifyImport } from '../scripts/import-to-supabase.ts';
 
 function country(name, { income = null, tax = null, years = null, language = 'English', jusSoli = false } = {}) {
   return {
@@ -59,7 +59,7 @@ test('database projection stores canonical PR/CIT decisions separately from lega
 });
 
 test('migration runner applies pending files in order once and records DDL atomically', async () => {
-  const { applyPendingMigrations } = await import('../scripts/apply-supabase-migration.mjs');
+  const { applyPendingMigrations } = await import('../scripts/apply-supabase-migration.ts');
   const applied = new Set();
   const ddl = [];
   let transaction;
@@ -87,7 +87,7 @@ test('migration runner applies pending files in order once and records DDL atomi
 });
 
 test('every categorical filter separates confirmed, conditional, unknown, unavailable, no-route and failed research', async () => {
-  const { filterDashboardRows } = await import('../packages/domain/filter-model.js');
+  const { filterDashboardRows } = await import('../packages/domain/src/filter-model.ts');
   const statuses = ['confirmed', 'conditional', 'unconfirmed', 'not_available', 'not_applicable', 'research_error'];
   const rows = statuses.map((status, index) => {
     const [row] = normalizeResults([country(status, { income: index * 100, tax: index * 10, years: index, jusSoli: index === 0 })]);

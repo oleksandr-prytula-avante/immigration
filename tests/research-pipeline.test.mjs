@@ -5,9 +5,9 @@ import { fileURLToPath } from "node:url";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { validateResearchResult } from "../research/immigration_research.mjs";
-import { readValidCheckpoint, validateCountryResult } from "../scripts/research-with-codex.mjs";
-import { assertResearchState, refreshResearchMetadata, saveResearchState } from "../scripts/research-state.mjs";
+import { validateResearchResult } from "../research/immigration_research.ts";
+import { readValidCheckpoint, validateCountryResult } from "../research/research-with-codex.ts";
+import { assertResearchState, refreshResearchMetadata, saveResearchState } from "../research/research-state.ts";
 
 const document = JSON.parse(await readFile(new URL("../data/all-countries.json", import.meta.url), "utf8"));
 const countries = document.results.map(item => item.country);
@@ -113,7 +113,7 @@ fs.copyFileSync(path.join(dir, 'response.json'), process.argv[process.argv.index
       encoding: "utf8",
       env: { ...process.env, PATH: `${directory}${path.delimiter}${process.env.PATH}`, RESEARCH_TEST_DIRECTORY: directory }
     };
-    const args = ["scripts/research-with-codex.mjs", "--country", "Uruguay", "--out", snapshot,
+    const args = ["--import", "tsx", "research/research-with-codex.ts", "--country", "Uruguay", "--out", snapshot,
       "--run-dir", path.join(directory, "runs"), "--max-attempts", "2"];
     const run = spawnSync(process.execPath, [...args, "--force"], options);
     assert.equal(run.status, 0, run.stderr);

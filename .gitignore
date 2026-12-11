@@ -5,4 +5,4 @@ node_modules
 dist
 .angular
 coverage
-apps/client/src/assets/static-data
+front/src/assets/static-data

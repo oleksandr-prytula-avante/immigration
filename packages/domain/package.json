@@ -2,32 +2,35 @@
   "name": "@immigration/domain",
   "version": "1.0.0",
   "private": true,
-  "description": "Shared immigration-research domain logic: dataset validation/normalization, nomad route, PR and citizenship reviews, filtering and sorting. Plain ESM with no dependencies so the research scripts can use it directly.",
+  "description": "Shared immigration-research domain logic: dataset validation/normalization, nomad route, PR and citizenship reviews, filtering and sorting. TypeScript sources in src/, compiled to dist/ (ESM + declarations).",
   "type": "module",
   "exports": {
     "./dataset-model.js": {
-      "types": "./dataset-model.d.ts",
-      "default": "./dataset-model.js"
+      "types": "./dist/dataset-model.d.ts",
+      "default": "./dist/dataset-model.js"
     },
     "./filter-model.js": {
-      "types": "./filter-model.d.ts",
-      "default": "./filter-model.js"
+      "types": "./dist/filter-model.d.ts",
+      "default": "./dist/filter-model.js"
     },
     "./nomad-route.js": {
-      "types": "./nomad-route.d.ts",
-      "default": "./nomad-route.js"
+      "types": "./dist/nomad-route.d.ts",
+      "default": "./dist/nomad-route.js"
     },
     "./pr-transition.js": {
-      "types": "./pr-transition.d.ts",
-      "default": "./pr-transition.js"
+      "types": "./dist/pr-transition.d.ts",
+      "default": "./dist/pr-transition.js"
     },
     "./citizenship-review.js": {
-      "types": "./citizenship-review.d.ts",
-      "default": "./citizenship-review.js"
+      "types": "./dist/citizenship-review.d.ts",
+      "default": "./dist/citizenship-review.js"
     },
     "./route-semantics.js": {
-      "types": "./route-semantics.d.ts",
-      "default": "./route-semantics.js"
+      "types": "./dist/route-semantics.d.ts",
+      "default": "./dist/route-semantics.js"
     }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
   }
 }

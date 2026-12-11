@@ -1,15 +1,15 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
-import { digitalNomadCitizenshipCategory, digitalNomadCitizenshipRoute, digitalNomadCitizenshipStatus, digitalNomadVisaRoute, hasDigitalNomadVisa, hasRecordedNomadRoute, nomadRouteAvailability } from "../packages/domain/route-semantics.js";
-import { citizenshipReviewIssues, nomadCitizenshipReview } from "../packages/domain/citizenship-review.js";
-import { citizenshipReviewSchema } from "../scripts/citizenship-review-schema.mjs";
-import { routeAvailabilitySchema } from "../scripts/route-availability-schema.mjs";
-import { validateDatasetDocument } from "../scripts/validate-dataset.mjs";
+import { digitalNomadCitizenshipCategory, digitalNomadCitizenshipRoute, digitalNomadCitizenshipStatus, digitalNomadVisaRoute, hasDigitalNomadVisa, hasRecordedNomadRoute, nomadRouteAvailability } from "../packages/domain/src/route-semantics.ts";
+import { citizenshipReviewIssues, nomadCitizenshipReview } from "../packages/domain/src/citizenship-review.ts";
+import { citizenshipReviewSchema } from "../research/citizenship-review-schema.ts";
+import { routeAvailabilitySchema } from "../research/route-availability-schema.ts";
+import { validateDatasetDocument } from "../research/validate-dataset.ts";
 
 const dataset = JSON.parse(fs.readFileSync(new URL("../data/all-countries.json", import.meta.url)));
 const country = name => structuredClone(dataset.results.find(item => item.country === name).data);
-const schema = JSON.parse(fs.readFileSync(new URL("../scripts/country-research.schema.json", import.meta.url)));
+const schema = JSON.parse(fs.readFileSync(new URL("../research/country-research.schema.json", import.meta.url)));
 
 test("Uruguay confirms the full remote-work chain despite a separate PR application and no nomad credit", () => {
   const data = country("Uruguay");

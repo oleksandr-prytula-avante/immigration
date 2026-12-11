@@ -8,17 +8,17 @@
 Монорепозиторий на npm workspaces (Node ≥ 22):
 
 ```text
-apps/client/     Angular 21        — панель (standalone, signals, zoneless)
-apps/server/     NestJS 12          — API (CommonJS/TypeScript)
-packages/domain/ @immigration/domain — каноническая доменная логика (plain ESM)
+front/     Angular 21        — панель (standalone, signals, zoneless)
+back/     NestJS 12          — API (CommonJS/TypeScript)
+packages/domain/ @immigration/domain — каноническая доменная логика (TypeScript → dist/)
 data/all-countries.json             — датасет из 193 стран (канонический путь!)
-research/                           — research_prompt.md + immigration_research.mjs
-scripts/                            — research/validate/import (node .mjs)
+research/                           — research_prompt.md + immigration_research.ts
+scripts/                            — db-скрипты и build-static-data (tsx, TypeScript)
 supabase/migrations/                — SQL-миграции
 tests/                              — node:test (домен, скрипты, тема, API)
 ```
 
-Подробнее — в `README.md` и вложенных `AGENTS.md` в `apps/client`, `apps/server`,
+Подробнее — в `README.md` и вложенных `AGENTS.md` в `front`, `back`,
 `packages/domain` (читай их при работе в этих каталогах).
 
 ## Команды (из корня репозитория)
@@ -44,7 +44,7 @@ npm run db:setup     # миграции + импорт в Supabase (нужен S
   + валидация датасета, pre-push — полный check (активируются после
   `npm install` через скрипт `prepare`).
 - `npm test` без предварительной сборки пропускает API-тесты (`tests/api.test.mjs`
-  сам сообщает skip, если нет `apps/server/dist/main.js`) — это ожидаемо.
+  сам сообщает skip, если нет `back/dist/main.js`) — это ожидаемо.
 - Не ломай существующие тесты ради новых изменений; если меняешь поведение —
   обновляй тесты в том же коммите.
 
@@ -54,7 +54,7 @@ npm run db:setup     # миграции + импорт в Supabase (нужен S
   CIT-ревью живут в `packages/domain` и используются сервером, скриптами и
   тестами. Не дублируй эту логику в клиенте; клиент только отображает
   нормализованные строки API и фильтрует их локально
-  (`apps/client/src/app/core/filtering.ts` — порт `filter-model`, держи синхронно).
+  (`front/src/app/core/filtering.ts` — порт `filter-model`, держи синхронно).
 - **Датасет:** канонический путь `data/all-countries.json`. Все скрипты,
   тесты и сервер по умолчанию работают с ним. Не переименовывай без
   обновления всех ссылок (`grep -rn "data/all-countries.json"`).
@@ -66,26 +66,26 @@ npm run db:setup     # миграции + импорт в Supabase (нужен S
   с fallback на файл. Секреты БД — только серверная сторона, никогда не
   отдавай их клиенту и не коммить `.env`.
 - **Пути сервера** резолвятся от корня репозитория, а не от `cwd`:
-  npm запускает workspace-скрипты из `apps/server`, поэтому относительные
+  npm запускает workspace-скрипты из `back`, поэтому относительные
   пути от `process.cwd()` сломаются. Используй хелперы из
-  `apps/server/src/config/configuration.ts`.
+  `back/src/config/configuration.ts`.
 - **Интерфейс двуязычный (RU/EN).** Строки — в
-  `apps/client/src/app/core/i18n/translations.ts` (ключи в обеих языках,
+  `front/src/app/core/i18n/translations.ts` (ключи в обеих языках,
   паритет проверяет тест), переключатель в фиксированной шапке, выбор
   хранится в localStorage. Тексты внутри датасета
   (описания, примечания, названия источников) — данные, их не переводят.
 - **Палитра** — со страницы robotics-ai сайта opryavante.dev, токены в
-  `apps/client/src/styles.css`: фиксированная шапка с blur, панели и поля
+  `front/src/styles.css`: фиксированная шапка с blur, панели и поля
   без бордеров, градиенты, Inter 16px; `tests/theme.test.mjs` стережёт это
   от дрейфа.
 - **GitHub Pages:** `.github/workflows/pages.yml` деплоит только клиент.
-  Статического API там нет: `scripts/build-static-data.mjs` генерирует
+  Статического API там нет: `scripts/build-static-data.ts` генерирует
   `assets/static-data/` (список + детали по странам, та же нормализация),
   клиент ходит относительными путями (`api/...`, `assets/...`) и при
   недоступности API падает на статику. Upload-preview без API недоступен.
   Не возвращай абсолютный `<base href="/">` — сломает подкаталог Pages.
-- Не редактируй вручную: `apps/server/dist`, `apps/client/dist`,
-  `apps/client/.angular`, `node_modules`, `package-lock.json` (перегенерируй
+- Не редактируй вручную: `back/dist`, `front/dist`,
+  `front/.angular`, `node_modules`, `package-lock.json` (перегенерируй
   через `npm install`). Всё это уже в `.gitignore`.
 
 ## Стиль кода

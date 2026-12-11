@@ -6,11 +6,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const outDir = path.join(root, 'apps/client/src/assets/static-data');
+const outDir = path.join(root, 'front/src/assets/static-data');
 const detailsDir = path.join(outDir, 'details');
 
 before(() => {
-  execFileSync(process.execPath, [path.join(root, 'scripts/build-static-data.mjs')], {
+  execFileSync(process.execPath, ['--import', 'tsx', path.join(root, 'scripts/build-static-data.ts')], {
     cwd: root,
     stdio: 'pipe',
   });

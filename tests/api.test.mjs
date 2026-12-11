@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const serverEntry = path.join(root, 'apps/server/dist/main.js');
+const serverEntry = path.join(root, 'back/dist/main.js');
 const built = existsSync(serverEntry);
 
 let child = null;
