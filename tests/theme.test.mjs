@@ -38,7 +38,9 @@ test('previous main-site palette is fully replaced', () => {
 });
 
 test('robotics-ai surface treatments are preserved in layout CSS', () => {
-  assert.match(styles, /radial-gradient\(ellipse at 72% 0, #302a26 0, transparent 34rem\)/);
+  // Flat page background like the site's screen revision (no body radial glow).
+  assert.match(styles, /body\s*\{[^}]*background:\s*var\(--bg\);/);
+  assert.ok(!styles.includes('ellipse at 72% 0'), 'body radial gradient must be gone');
   assert.match(styles, /font-family:\s*Inter,/);
   assert.match(styles, /outline:\s*3px solid var\(--accent\)/);
   assert.match(styles, /tbody tr:hover\s*\{[^}]*background:\s*rgba\(58, 52, 48, 0\.72\)/);
@@ -51,9 +53,9 @@ test('robotics-ai surface treatments are preserved in layout CSS', () => {
 
 test('robotics-ai gradient treatments soften the panels', () => {
   // Project-card diagonal used for the main panels.
-  assert.match(styles, /background:\s*linear-gradient\(155deg, var\(--panel-soft\), var\(--panel\) 48%\)/);
+  assert.match(styles, /background:\s*linear-gradient\(155deg, #2f2f2f, var\(--panel\) 55%\)/);
   // Hero radial glow on the metric cards.
-  assert.match(styles, /radial-gradient\(ellipse at 100% 0, var\(--surface-active\), transparent 70%\)/);
+  assert.match(styles, /radial-gradient\(ellipse at 100% 0, rgba\(68, 50, 41, 0\.65\), transparent 70%\)/);
   assert.match(styles, /\.metrics span\s*\{[^}]*color:\s*var\(--accent-soft\)/);
   // Timeline gradient on filters and the table wrap.
   assert.match(styles, /background:\s*linear-gradient\(160deg, var\(--panel-soft\), var\(--panel\) 34%\)/);
@@ -67,7 +69,10 @@ test('robotics-ai gradient treatments soften the panels', () => {
   assert.match(styles, /\.lang-switch button\[aria-pressed="true"\]\s*\{[^}]*linear-gradient\(135deg, var\(--accent\), var\(--accent-soft\)\)/);
   assert.match(styles, /linear-gradient\(90deg, rgba\(var\(--color-accent-rgb\) \/ 0\.16\), rgba\(var\(--color-accent-rgb\) \/ 0\.04\)\)/);
   // Tax brackets reuse the project-card gradient.
-  assert.match(styles, /\.tax-bracket\s*\{[^}]*linear-gradient\(155deg, var\(--panel-soft\), var\(--panel\) 55%\)/);
+  assert.match(styles, /\.tax-bracket\s*\{[^}]*linear-gradient\(155deg, #2f2f2f, var\(--panel\) 55%\)/);
+  // Flat panels: no drop shadow (site screen revision), separation by surface only.
+  assert.match(styles, /\.metrics article,\s*\.filters,\s*\.table-wrap,\s*\.details\s*\{[^}]*box-shadow:\s*none;/);
+  assert.match(styles, /table\s*\{[^}]*font-size:\s*14px;/);
 });
 
 test('fixed blurred header, borderless elements and site typography', () => {
