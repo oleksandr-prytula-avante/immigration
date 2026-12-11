@@ -150,9 +150,10 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 40px;
-  padding: 10px 16px;
+  height: 40px;
+  padding: 0 16px;
   font-size: 13px;
+  line-height: 1;
   border: 1px solid var(--accent);
   border-radius: 10px;
   background: linear-gradient(135deg, var(--accent), var(--accent-soft));

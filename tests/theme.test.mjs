@@ -92,10 +92,10 @@ test('fixed blurred header, borderless elements and site typography', () => {
   // Header actions share one height (language switch and upload button).
   assert.match(styles, /\.lang-switch\s*\{[^}]*height:\s*40px;/);
   assert.match(styles, /\.lang-switch button\s*\{[^}]*height:\s*34px;/);
-  assert.match(styles, /\.file-button\s*\{[^}]*min-height:\s*40px;/);
+  assert.match(styles, /\.file-button\s*\{[^}]*height:\s*40px;/);
   // Typography and button sizes from the site.
   assert.match(styles, /font-size:\s*16px;\s*line-height:\s*1\.6;/);
-  assert.match(styles, /\.file-button\s*\{[^}]*padding:\s*10px 16px[^}]*font-size:\s*13px/);
+  assert.match(styles, /\.file-button\s*\{[^}]*padding:\s*0 16px[^}]*font-size:\s*13px[^}]*line-height:\s*1;/);
 });
 
 test('index.html is Russian with the robotics theme colour and Inter font', () => {
